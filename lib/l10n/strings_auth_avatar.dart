@@ -1,0 +1,66 @@
+/// Account, Google Auth, Cloud Sync, and Avatar Picker strings (AR / FR).
+const Map<String, Map<String, String>> kAuthAndAvatarStrings = {
+  'account_section': {'ar': 'الحساب والمزامنة السحابية', 'fr': 'Compte & Synchronisation Cloud'},
+  'account_guest_title': {
+    'ar': 'وضع الضيف (حساب محلي)',
+    'fr': 'Compte Invité (stockage local)',
+  },
+  'account_guest_desc': {
+    'ar': 'سجّل الدخول بحساب Google لحفظ وتزامن أورادك وإعداداتك عبر جميع أجهزتك',
+    'fr': 'Connectez-vous avec Google pour sauvegarder et synchroniser vos séries et préférences',
+  },
+  'btn_google_signin': {'ar': 'متابعة باستخدام Google', 'fr': 'Se connecter avec Google'},
+  'btn_sync_now': {'ar': 'مزامنة سحابية الآن', 'fr': 'Synchroniser avec le Cloud'},
+  'btn_signout': {'ar': 'تسجيل الخروج', 'fr': 'Se déconnecter'},
+  'sync_status_synced': {'ar': 'آخر مزامنة: {time}', 'fr': 'Dernière synchro : {time}'},
+  'sync_status_in_progress': {'ar': 'جاري المزامنة السحابية...', 'fr': 'Synchronisation en cours...'},
+  'sync_just_now': {'ar': 'الآن', 'fr': 'À l’instant'},
+  'profile_title': {'ar': 'الملف الشخصي', 'fr': 'Profil Utilisateur'},
+  'dialog_google_title': {'ar': 'اختيار حساب', 'fr': 'Choisir un compte'},
+  'dialog_google_subtitle': {
+    'ar': 'للمتابعة إلى أذكار غزة',
+    'fr': 'pour continuer vers Adhkar Gaza',
+  },
+  'google_choose_account': {'ar': 'اختيار حساب', 'fr': 'Choisir un compte'},
+  'google_to_continue': {
+    'ar': 'للمتابعة إلى أذكار غزة',
+    'fr': 'pour continuer vers Adhkar Gaza',
+  },
+  'google_use_another_account': {'ar': 'استخدام حساب آخر', 'fr': 'Utiliser un autre compte'},
+  'google_privacy_notice': {
+    'ar': 'للمتابعة، ستشارك Google اسمك وعنوان بريدك الإلكتروني وصورة ملفك الشخصي مع أذكار غزة.',
+    'fr': 'Pour continuer, Google partagera votre nom, votre adresse e-mail et votre photo de profil avec Adhkar Gaza.',
+  },
+  'google_signing_in': {'ar': 'جاري التحقق والاتصال...', 'fr': 'Connexion en cours...'},
+  'google_popup_opened': {
+    'ar': 'تم فتح نافذة Google لتسجيل الدخول',
+    'fr': 'Fenêtre de connexion Google ouverte',
+  },
+  'google_enter_email': {
+    'ar': 'أدخل عنوان بريدك الإلكتروني',
+    'fr': 'Saisissez votre adresse e-mail',
+  },
+  'google_next': {'ar': 'التالي', 'fr': 'Suivant'},
+  'dialog_google_email_hint': {'ar': 'عنوان Gmail', 'fr': 'Adresse Gmail'},
+  'dialog_google_name_hint': {'ar': 'الاسم الكريم', 'fr': 'Nom complet'},
+  'dialog_google_confirm': {'ar': 'دخول ومزامنة', 'fr': 'Se connecter'},
+  'dialog_google_cancel': {'ar': 'إلغاء', 'fr': 'Annuler'},
+  'sync_success_toast': {'ar': 'تمت المزامنة السحابية بنجاح ☁️', 'fr': 'Synchronisation cloud réussie ☁️'},
+  'signout_confirm_toast': {'ar': 'تم تسجيل الخروج بنجاح', 'fr': 'Déconnexion effectuée'},
+  'avatar_picker_title': {'ar': 'اختيار الصورة الرمزية', 'fr': 'Choisir votre avatar'},
+  'avatar_picker_subtitle': {
+    'ar': 'خصص مظهر ملفك بالرموز الروحية أو الحرف الأنيق',
+    'fr': 'Personnalisez votre profil avec des symboles spirituels ou votre initiale',
+  },
+  'avatar_tab_gallery': {'ar': 'رموز روحية', 'fr': 'Galerie Spirituelle'},
+  'avatar_tab_initials': {'ar': 'حرف متدرج', 'fr': 'Initiale Stylisée'},
+  'avatar_tab_url': {'ar': 'رابط خارجي', 'fr': 'Lien Image'},
+  'avatar_google_photo': {'ar': 'استعادة صورة Google', 'fr': 'Photo Google officielle'},
+  'avatar_updated_toast': {
+    'ar': 'تم تحديث الصورة الرمزية بنجاح ✨',
+    'fr': 'Photo de profil mise à jour ✨',
+  },
+  'avatar_edit_button': {'ar': 'تغيير الصورة', 'fr': 'Modifier l’avatar'},
+  'avatar_url_hint': {'ar': 'https://exemple.com/image.jpg', 'fr': 'https://exemple.com/image.jpg'},
+  'avatar_url_apply': {'ar': 'تطبيق الصورة', 'fr': 'Appliquer l’image'},
+};

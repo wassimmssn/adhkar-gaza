@@ -3,11 +3,8 @@
 
 <head>
   <base href="/">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-
-  <!-- Cache-Busting for PWA Updates -->
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -16,17 +13,15 @@
   <meta name="keywords" content="أذكار غزة, أذكار الصباح, أذكار المساء, أذكار بعد الصلاة, صدقة جارية, Adhkar Gaza, invocations matin soir, adhkar français arabe, morning evening adhkar, hisn al muslim, PWA offline">
   <meta name="author" content="Wassim Moussouni">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-  <meta name="google-site-verification" content="gfJvM9EArIKX1DHNIpx1dvBg-6nC484G9WQKn8isSrU" />
+  <meta name="google-site-verification" content="gfJvM9EArIKX1DHNIpx1dvBg-6nC484G9WQKn8isSrU">
   <meta name="google" content="notranslate">
 
-  <!-- Canonical & Multilingual Alternates -->
   <link rel="canonical" href="https://adhkar-gaza.pages.dev/">
   <link rel="alternate" hreflang="ar" href="https://adhkar-gaza.pages.dev/">
   <link rel="alternate" hreflang="fr" href="https://adhkar-gaza.pages.dev/">
   <link rel="alternate" hreflang="en" href="https://adhkar-gaza.pages.dev/">
   <link rel="alternate" hreflang="x-default" href="https://adhkar-gaza.pages.dev/">
 
-  <!-- Open Graph (Facebook, WhatsApp, Telegram, LinkedIn) -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://adhkar-gaza.pages.dev/">
   <meta property="og:site_name" content="Adhkar Gaza - أذكار غزة">
@@ -39,13 +34,11 @@
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="en_US">
 
-  <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Adhkar Gaza | أذكار غزة — أذكار الصباح والمساء">
   <meta name="twitter:description" content="أذكار الصباح والمساء بدون إنترنت، تلاوة صوتية، ومواقيت الأذكار. Morning &amp; Evening Adhkar PWA in Arabic &amp; French.">
   <meta name="twitter:image" content="https://adhkar-gaza.pages.dev/icons/Icon-512.png">
 
-  <!-- Structured Data (Schema.org WebApplication) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,555 +46,42 @@
     "name": "Adhkar Gaza - أذكار غزة",
     "alternateName": ["أذكار غزة", "Adhkar Gaza"],
     "url": "https://adhkar-gaza.pages.dev/",
-    "description": "تطبيق أذكار الصباح والمساء والأذكار بعد الصلاة بدون إنترنت، صدقة جارية لأهلنا في غزة. Morning & Evening Adhkar PWA in Arabic and French with audio recitation and offline support.",
+    "description": "تطبيق أذكار الصباح والمساء والأذكار بعد الصلاة بدون إنترنت، صدقة جارية لأهلنا في غزة.",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, Android, iOS, Windows, macOS",
     "inLanguage": ["ar", "fr", "en"],
     "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
     "image": "https://adhkar-gaza.pages.dev/icons/Icon-512.png"
   }
   </script>
 
-  <!-- iOS Meta Tags & Icons (Kept for PWA functionality) -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Adhkar Gaza">
-
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="apple-touch-icon" sizes="152x152" href="icons/Icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="icons/Icon-167.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-180.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="icon" type="image/png" href="favicon.png">
 
   <title>Adhkar Gaza | أذكار غزة — أذكار الصباح والمساء</title>
   <link rel="manifest" href="manifest.json">
-
-  <!-- Preload core scripts -->
+  <link rel="stylesheet" href="styles/splash.css">
   <link rel="preload" href="flutter.js" as="script">
-
-  <!-- Google Identity Services (GIS) for Google Sign-In -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-  <script>
-    // ── Client-Side AES-256-GCM Storage Encryption (Web Crypto API) ───────
-    (function() {
-      const ENC_PREFIX = 'enc:v1:';
-      const DEVICE_KEY_STORAGE = '_ag_dk_v1';
-      let cachedAesKey = null;
-
-      function bytesToBase64(bytes) {
-        let binary = '';
-        for (let i = 0; i < bytes.byteLength; i++) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary);
-      }
-
-      function base64ToBytes(b64) {
-        const binary = atob(b64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return bytes;
-      }
-
-      async function getDerivedKey() {
-        if (cachedAesKey) return cachedAesKey;
-        let secretB64 = localStorage.getItem(DEVICE_KEY_STORAGE);
-        if (!secretB64) {
-          const rand = crypto.getRandomValues(new Uint8Array(32));
-          secretB64 = bytesToBase64(rand);
-          localStorage.setItem(DEVICE_KEY_STORAGE, secretB64);
-        }
-        const keyMaterial = await crypto.subtle.importKey(
-          'raw',
-          base64ToBytes(secretB64),
-          'PBKDF2',
-          false,
-          ['deriveKey']
-        );
-        const salt = new TextEncoder().encode(window.location.origin + ':adhkar-gaza-v1');
-        cachedAesKey = await crypto.subtle.deriveKey(
-          {
-            name: 'PBKDF2',
-            salt: salt,
-            iterations: 100000,
-            hash: 'SHA-256'
-          },
-          keyMaterial,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
-        return cachedAesKey;
-      }
-
-      window.adhkarCryptoEncrypt = async function(plaintext) {
-        if (!plaintext || !window.crypto || !window.crypto.subtle) return plaintext;
-        const key = await getDerivedKey();
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        const encoded = new TextEncoder().encode(plaintext);
-        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, encoded);
-        return ENC_PREFIX + bytesToBase64(iv) + ':' + bytesToBase64(new Uint8Array(cipherBuf));
-      };
-
-      window.adhkarCryptoDecrypt = async function(payload) {
-        if (!payload || typeof payload !== 'string' || !payload.startsWith(ENC_PREFIX)) return payload || '';
-        if (!window.crypto || !window.crypto.subtle) return '';
-        const parts = payload.slice(ENC_PREFIX.length).split(':');
-        if (parts.length !== 2) return '';
-        const iv = base64ToBytes(parts[0]);
-        const cipherBytes = base64ToBytes(parts[1]);
-        const key = await getDerivedKey();
-        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, cipherBytes);
-        return new TextDecoder().decode(plainBuf);
-      };
-    })();
-
-    // ── Google Sign-In Popup & GIS Listener ───────────────────────────────
-    const GOOGLE_CLIENT_ID = '712885191318-46e55srndlla0f7eo7qb761p1kfhhnub.apps.googleusercontent.com';
-
-    function parseJwt(token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-        }).join(''));
-        return JSON.parse(jsonPayload);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      if (!response || !response.credential) return;
-      const profile = parseJwt(response.credential);
-      if (!profile) return;
-
-      const authData = {
-        type: 'GOOGLE_SIGN_IN_SUCCESS',
-        displayName: profile.name || profile.given_name || 'Utilisateur Google',
-        email: profile.email,
-        photoUrl: profile.picture || '',
-        accessToken: response.credential
-      };
-
-      try {
-        localStorage.setItem('auth_google_pending_login', JSON.stringify(authData));
-      } catch(e) {}
-      window.dispatchEvent(new CustomEvent('google-auth-success', { detail: JSON.stringify(authData) }));
-    }
-
-    window.initOfficialGoogleAuth = function() {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: handleGoogleCredentialResponse,
-          auto_select: false,
-          cancel_on_tap_outside: true
-        });
-      }
-      initGoogleOAuthClient();
-    };
-
-    let tokenClient = null;
-
-    function initGoogleOAuthClient() {
-      if (window.google && window.google.accounts && window.google.accounts.oauth2) {
-        tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: GOOGLE_CLIENT_ID,
-          scope: 'https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
-          callback: async (tokenResponse) => {
-            if (tokenResponse && tokenResponse.access_token) {
-              try {
-                const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-                  headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
-                });
-                const profile = await res.json();
-                const authData = {
-                  type: 'GOOGLE_SIGN_IN_SUCCESS',
-                  displayName: profile.name || profile.given_name || 'Utilisateur Google',
-                  email: profile.email,
-                  photoUrl: profile.picture || '',
-                  accessToken: tokenResponse.access_token
-                };
-                try {
-                  localStorage.setItem('auth_google_pending_login', JSON.stringify(authData));
-                } catch(e) {}
-                window.dispatchEvent(new CustomEvent('google-auth-success', { detail: JSON.stringify(authData) }));
-              } catch (e) {
-                console.error('Error fetching Google profile:', e);
-              }
-            }
-          },
-        });
-      }
-    }
-
-    window.launchOfficialGoogleSignIn = function() {
-      if (!tokenClient) {
-        initGoogleOAuthClient();
-      }
-      if (tokenClient) {
-        tokenClient.requestAccessToken({ prompt: 'select_account' });
-      } else if (window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.prompt();
-      }
-    };
-
-    window.addEventListener('launch-official-google-auth', function() {
-      window.launchOfficialGoogleSignIn();
-    });
-
-    window.triggerOfficialGooglePrompt = function() {
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.prompt();
-      }
-    };
-
-    // Auto-init GIS once script loads
-    window.addEventListener('load', function() {
-      setTimeout(() => {
-        if (typeof window.initOfficialGoogleAuth === 'function') {
-          window.initOfficialGoogleAuth();
-        }
-      }, 800);
-    });
-
-    window.addEventListener('message', function(event) {
-      if (event.data && event.data.type === 'GOOGLE_SIGN_IN_SUCCESS') {
-        try {
-          localStorage.setItem('auth_google_pending_login', JSON.stringify(event.data));
-        } catch(e) {}
-        window.dispatchEvent(new CustomEvent('google-auth-success', { detail: JSON.stringify(event.data) }));
-      }
-    });
-
-    // ── Web Push Subscription Helpers ──────────────────────────────────────
-    const WORKER_URL = 'https://adhkar-push.wassimbousmaa.workers.dev';
-    let cachedVapidKey = null;
-
-    // Pre-fetch and cache VAPID key on page load to keep subscription synchronous
-    // and preserve the user gesture context.
-    async function prefetchVapidKey() {
-      try {
-        const resp = await fetch(WORKER_URL + '/api/vapid-key');
-        const data = await resp.json();
-        cachedVapidKey = data.publicKey;
-      } catch (e) {
-        console.error('Failed to pre-fetch VAPID key:', e);
-      }
-    }
-    prefetchVapidKey();
-
-    // Convert URL-safe base64 VAPID key to Uint8Array for pushManager.subscribe
-    function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - base64String.length % 4) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-      const rawData = window.atob(base64);
-      const outputArray = new Uint8Array(rawData.length);
-      for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-      }
-      return outputArray;
-    }
-
-    // Convert ArrayBuffer to URL-safe base64 (base64url, no padding)
-    // Required by Web Push spec — btoa() produces standard base64 which breaks web-push-neo
-    function arrayBufferToBase64Url(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let binary = '';
-      for (let i = 0; i < bytes.byteLength; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    // Fetch the VAPID public key from cache or Worker
-    window.getVapidPublicKey = async function() {
-      if (cachedVapidKey) return cachedVapidKey;
-      try {
-        const resp = await fetch(WORKER_URL + '/api/vapid-key');
-        const data = await resp.json();
-        cachedVapidKey = data.publicKey;
-        return cachedVapidKey;
-      } catch (e) {
-        console.error('Failed to fetch VAPID key:', e);
-        return null;
-      }
-    };
-
-    // Subscribe the browser to Web Push and register with our Worker
-    window.subscribeToPush = async function(preferencesJson) {
-      try {
-        const vapidKey = await window.getVapidPublicKey();
-        if (!vapidKey) throw new Error('No VAPID key');
-
-        const registration = await navigator.serviceWorker.ready;
-        
-        // Check for existing subscription first
-        let subscription = await registration.pushManager.getSubscription();
-        
-        if (!subscription) {
-          subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: urlBase64ToUint8Array(vapidKey),
-          });
-        }
-
-        // Send subscription + preferences to our Worker
-        const preferences = JSON.parse(preferencesJson);
-        const resp = await fetch(WORKER_URL + '/api/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subscription: {
-              endpoint: subscription.endpoint,
-              keys: {
-                p256dh: arrayBufferToBase64Url(subscription.getKey('p256dh')),
-                auth: arrayBufferToBase64Url(subscription.getKey('auth')),
-              },
-            },
-            preferences: preferences,
-          }),
-        });
-
-        const result = await resp.json();
-        return JSON.stringify({ success: true, endpoint: subscription.endpoint });
-      } catch (e) {
-        console.error('Push subscribe error:', e);
-        return JSON.stringify({ success: false, error: e.message });
-      }
-    };
-
-    // Unsubscribe from Web Push
-    window.unsubscribeFromPush = async function() {
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
-        if (subscription) {
-          // Tell Worker to remove
-          await fetch(WORKER_URL + '/api/unsubscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ endpoint: subscription.endpoint }),
-          });
-          await subscription.unsubscribe();
-        }
-        return 'ok';
-      } catch (e) {
-        console.error('Push unsubscribe error:', e);
-        return 'error';
-      }
-    };
-
-    // Send a test push notification via the Worker
-    window.sendTestPushViaWorker = async function() {
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
-        if (!subscription) return JSON.stringify({ success: false, error: 'not_subscribed' });
-
-        const resp = await fetch(WORKER_URL + '/api/test-push', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            subscription: {
-              endpoint: subscription.endpoint,
-              keys: {
-                p256dh: arrayBufferToBase64Url(subscription.getKey('p256dh')),
-                auth: arrayBufferToBase64Url(subscription.getKey('auth')),
-              },
-            },
-          }),
-        });
-
-        const result = await resp.json();
-        return JSON.stringify(result);
-      } catch (e) {
-        console.error('Test push error:', e);
-        return JSON.stringify({ success: false, error: e.message });
-      }
-    };
-
-    // Check if browser has an active push subscription
-    window.getPushSubscriptionStatus = async function() {
-      try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
-        return subscription ? 'subscribed' : 'not_subscribed';
-      } catch (e) {
-        return 'error';
-      }
-    };
-
-    window.showImmediateNotification = function(title, body, category) {
-      if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
-        navigator.serviceWorker.ready.then((registration) => {
-          registration.showNotification(title, {
-            body: body,
-            data: { category: category },
-            icon: '/icons/Icon-192.png',
-            badge: '/icons/Icon-192.png',
-            tag: 'adhkar_immediate_' + new Date().getTime(),
-            requireInteraction: true,
-          });
-        }).catch((err) => {
-          new Notification(title, { body: body });
-        });
-      } else if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body: body });
-      }
-    };
-
-    window.requestNotificationPermission = async function() {
-      if (!('Notification' in window)) return 'unsupported';
-      const permission = await Notification.requestPermission();
-      return permission;
-    };
-
-    window.getNotificationPermission = function() {
-      if (!('Notification' in window)) return 'unsupported';
-      return Notification.permission;
-    };
-  </script>
 
   <script>
     // The value below is injected by flutter build, do not touch.
     const serviceWorkerVersion = null;
   </script>
-  <!-- This script adds the flutter initialization JS code -->
   <script src="flutter.js" defer></script>
-
-  <style>
-    /* ── Immediate Splash Screen (Zero perceived loading time) ── */
-    :root {
-      --bg-color: #0b131e;
-      --text-main: #f8fafc;
-      --text-sub: #94a3b8;
-      --accent: #14b8a6;
-      --spinner-bg: rgba(20, 184, 166, 0.18);
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg-color: #f8fafc;
-        --text-main: #0f172a;
-        --text-sub: #64748b;
-        --accent: #0d9488;
-        --spinner-bg: rgba(13, 148, 136, 0.15);
-      }
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-color);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-    }
-
-    #app-splash {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background-color: var(--bg-color);
-      z-index: 999999;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    #app-splash.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .splash-logo-container {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    .splash-logo {
-      width: 80px;
-      height: 80px;
-      border-radius: 22px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
-      animation: pulse-logo 2.6s infinite ease-in-out;
-    }
-
-    @keyframes pulse-logo {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
-    }
-
-    .splash-title-ar {
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    .splash-title-fr {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 26px;
-    }
-
-    .splash-spinner-container {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      margin-bottom: 16px;
-    }
-
-    .splash-spinner {
-      width: 100%;
-      height: 100%;
-      box-sizing: border-box;
-      border-radius: 50%;
-      border: 3px solid var(--spinner-bg);
-      border-top-color: var(--accent);
-      animation: spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .splash-status {
-      font-size: 13px;
-      color: var(--text-sub);
-      letter-spacing: 0.3px;
-      font-weight: 500;
-    }
-  </style>
+  <script type="module" src="js/crypto_storage.js"></script>
+  <script type="module" src="js/google_auth.js"></script>
+  <script type="module" src="js/push_notifications.js"></script>
+  <script type="module" src="js/app_bootstrap.js"></script>
 </head>
 
 <body>
-  <!-- Immediate Splash Screen -->
   <div id="app-splash">
     <div class="splash-logo-container">
       <img class="splash-logo" src="favicon.png" alt="Adhkar Gaza - أذكار غزة">
@@ -614,7 +94,6 @@
     <div class="splash-status">جاري التحميل... / Chargement...</div>
   </div>
 
-  <!-- Semantic SEO Content for Search Engine Crawlers & No-JS Fallback -->
   <noscript>
     <main lang="ar" dir="rtl">
       <h1>أذكار غزة — Adhkar Gaza | أذكار الصباح والمساء</h1>
@@ -629,51 +108,6 @@
       </section>
     </main>
   </noscript>
-
-  <script>
-    window.addEventListener('load', function (ev) {
-      if ('serviceWorker' in navigator) {
-        // Manually register our generated custom Service Worker with a strong cache buster
-        const swUrl = 'flutter_service_worker.js?v=' + new Date().getTime();
-        navigator.serviceWorker.register(swUrl).then((registration) => {
-          console.log('Service Worker registered with scope:', registration.scope);
-        }).catch((error) => {
-          console.error('Service Worker registration failed:', error);
-        });
-
-        // Unregister any old offline_worker.js instances
-        navigator.serviceWorker.getRegistrations().then(function (registrations) {
-          for (let registration of registrations) {
-            if (registration.active && registration.active.scriptURL.includes('offline_worker.js')) {
-              registration.unregister();
-              console.log('Unregistered offline_worker.js');
-            }
-          }
-        });
-      }
-
-      // Load Flutter Entrypoint
-      _flutter.loader.loadEntrypoint({
-        onEntrypointLoaded: function (engineInitializer) {
-          engineInitializer.initializeEngine({
-            renderer: "html",
-            useColorEmoji: true
-          }).then(function (appRunner) {
-            appRunner.runApp().then(function () {
-              // Smoothly dismiss splash screen when Flutter UI is rendered
-              setTimeout(function () {
-                const splash = document.getElementById('app-splash');
-                if (splash) {
-                  splash.classList.add('fade-out');
-                  setTimeout(function () { splash.remove(); }, 500);
-                }
-              }, 120);
-            });
-          });
-        }
-      });
-    });
-  </script>
 </body>
 
 </html>

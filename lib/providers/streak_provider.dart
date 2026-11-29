@@ -44,15 +44,13 @@ class StreakProvider extends ChangeNotifier {
   }
 
   DayCompletion? getDataForDate(DateTime date) {
-    final key = StreakService.formatDateKey(date);
-    return _data[key];
+    return _data[StreakService.formatDateKey(date)];
   }
 
-  /// Records a completed session for a specific category
+  /// Records a completed session for a specific category.
   Future<void> recordCompletion(String category, {int dhikrsCount = 0}) async {
     final now = DateTime.now();
     final todayKey = StreakService.formatDateKey(now);
-
     final day = _data[todayKey] ?? DayCompletion(dateKey: todayKey);
 
     if (category == 'morning') {
@@ -61,24 +59,20 @@ class StreakProvider extends ChangeNotifier {
       day.evening = true;
     } else if (category.startsWith('after_')) {
       final prayerId = category.replaceFirst('after_', '');
-      if (!day.prayers.contains(prayerId)) {
-        day.prayers.add(prayerId);
-      }
+      if (!day.prayers.contains(prayerId)) day.prayers.add(prayerId);
     }
 
-    if (dhikrsCount > 0) {
-      day.totalDhikrCount += dhikrsCount;
-    }
-
+    if (dhikrsCount > 0) day.totalDhikrCount += dhikrsCount;
     _data[todayKey] = day;
 
-    // Recalculate stats
+    await _recalculateAndSave(now);
+  }
+
+  Future<void> _recalculateAndSave(DateTime now) async {
     _currentStreak = StreakService.calculateCurrentStreak(_data, now);
     _bestStreak = StreakService.calculateBestStreak(_data, _bestStreak);
-    if (_currentStreak > _bestStreak) {
-      _bestStreak = _currentStreak;
-      await StreakService.saveBestStreak(_bestStreak);
-    }
+    if (_currentStreak > _bestStreak) _bestStreak = _currentStreak;
+    await StreakService.saveBestStreak(_bestStreak);
     _totalSessions = StreakService.calculateTotalCompletedSessions(_data);
 
     notifyListeners();
@@ -92,38 +86,41 @@ class StreakProvider extends ChangeNotifier {
     };
   }
 
-  /// Merges cloud streak data with local data (union of completed sessions, max counts)
+  bool _mergeDayEntry(String key, DayCompletion cloudDay) {
+    final localDay = _data[key];
+    if (localDay == null) {
+      _data[key] = cloudDay;
+      return true;
+    }
+    final mergedPrayers = {...localDay.prayers, ...cloudDay.prayers}.toList();
+    final mergedMorning = localDay.morning || cloudDay.morning;
+    final mergedEvening = localDay.evening || cloudDay.evening;
+    final mergedCount = cloudDay.totalDhikrCount > localDay.totalDhikrCount
+        ? cloudDay.totalDhikrCount
+        : localDay.totalDhikrCount;
+
+    final hasDiff = mergedMorning != localDay.morning ||
+        mergedEvening != localDay.evening ||
+        mergedPrayers.length != localDay.prayers.length ||
+        mergedCount != localDay.totalDhikrCount;
+    if (!hasDiff) return false;
+
+    localDay.morning = mergedMorning;
+    localDay.evening = mergedEvening;
+    localDay.prayers = mergedPrayers;
+    localDay.totalDhikrCount = mergedCount;
+    return true;
+  }
+
+  /// Merges cloud streak data with local data (union of completed sessions, max counts).
   Future<void> mergeFromJson(Map<String, dynamic> json) async {
     bool changed = false;
-    if (json['data'] != null && json['data'] is Map) {
-      final rawData = json['data'] as Map;
+    final rawData = json['data'];
+    if (rawData is Map) {
       rawData.forEach((k, v) {
-        if (v is Map) {
-          final key = k.toString();
-          final cloudDay = DayCompletion.fromJson(Map<String, dynamic>.from(v));
-          final localDay = _data[key];
-          if (localDay == null) {
-            _data[key] = cloudDay;
-            changed = true;
-          } else {
-            final mergedPrayers = {...localDay.prayers, ...cloudDay.prayers}.toList();
-            final mergedMorning = localDay.morning || cloudDay.morning;
-            final mergedEvening = localDay.evening || cloudDay.evening;
-            final mergedCount = cloudDay.totalDhikrCount > localDay.totalDhikrCount
-                ? cloudDay.totalDhikrCount
-                : localDay.totalDhikrCount;
-            if (mergedMorning != localDay.morning ||
-                mergedEvening != localDay.evening ||
-                mergedPrayers.length != localDay.prayers.length ||
-                mergedCount != localDay.totalDhikrCount) {
-              localDay.morning = mergedMorning;
-              localDay.evening = mergedEvening;
-              localDay.prayers = mergedPrayers;
-              localDay.totalDhikrCount = mergedCount;
-              changed = true;
-            }
-          }
-        }
+        if (v is! Map) return;
+        final cloudDay = DayCompletion.fromJson(Map<String, dynamic>.from(v));
+        if (_mergeDayEntry(k.toString(), cloudDay)) changed = true;
       });
     }
 
@@ -133,21 +130,14 @@ class StreakProvider extends ChangeNotifier {
       changed = true;
     }
 
-    if (changed) {
-      await StreakService.saveAllData(_data);
-    }
-
-    _currentStreak = StreakService.calculateCurrentStreak(_data, DateTime.now());
-    _bestStreak = StreakService.calculateBestStreak(_data, _bestStreak);
-    await StreakService.saveBestStreak(_bestStreak);
-    _totalSessions = StreakService.calculateTotalCompletedSessions(_data);
-    notifyListeners();
+    if (changed) await StreakService.saveAllData(_data);
+    await _recalculateAndSave(DateTime.now());
   }
 
   Future<void> loadFromJson(Map<String, dynamic> json) async {
-    if (json['data'] != null && json['data'] is Map) {
-      final rawData = json['data'] as Map;
-      final Map<String, DayCompletion> imported = {};
+    final rawData = json['data'];
+    if (rawData is Map) {
+      final imported = <String, DayCompletion>{};
       rawData.forEach((k, v) {
         if (v is Map) {
           imported[k.toString()] = DayCompletion.fromJson(Map<String, dynamic>.from(v));

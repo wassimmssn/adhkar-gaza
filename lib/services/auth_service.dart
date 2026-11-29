@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'dart:js_interop';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:web/web.dart' as web;
 import '../models/user_profile.dart';
+import 'auth_bridge_stub.dart' if (dart.library.js_interop) 'auth_bridge_web.dart';
 import 'crypto_service.dart';
 
 class AuthService extends ChangeNotifier {
@@ -16,7 +15,8 @@ class AuthService extends ChangeNotifier {
   static const String _guestAvatarKey = 'guest_avatar_url_v1';
   static const String _lastSyncKey = 'auth_last_sync_v1';
   static const String _syncApiUrl = 'https://adhkar-push.wassimbousmaa.workers.dev/api/user/sync';
-  static const String googleClientId = '712885191318-46e55srndlla0f7eo7qb761p1kfhhnub.apps.googleusercontent.com';
+  static const String googleClientId =
+      '712885191318-46e55srndlla0f7eo7qb761p1kfhhnub.apps.googleusercontent.com';
 
   UserProfile? _currentUser;
   String? _accessToken;
@@ -38,39 +38,36 @@ class AuthService extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _guestAvatar = prefs.getString(_guestAvatarKey);
-      final userRaw = prefs.getString(_userKey);
-      if (userRaw != null && userRaw.isNotEmpty) {
-        final userJson = await CryptoService.decrypt(userRaw);
-        if (userJson.isNotEmpty) {
-          final Map<String, dynamic> data = jsonDecode(userJson);
-          _currentUser = UserProfile.fromJson(data);
-          // Migrate legacy unencrypted data to AES-256-GCM transparently
-          if (!CryptoService.isEncrypted(userRaw)) {
-            await prefs.setString(_userKey, await CryptoService.encrypt(userJson));
-          }
-        }
-      }
-      final tokenRaw = prefs.getString(_oauthTokenKey);
-      if (tokenRaw != null && tokenRaw.isNotEmpty) {
-        final decryptedToken = await CryptoService.decrypt(tokenRaw);
-        if (decryptedToken.isNotEmpty) {
-          _accessToken = decryptedToken;
-        }
-      }
+      await _loadStoredUser(prefs);
+      await _loadStoredToken(prefs);
       final lastSyncStr = prefs.getString(_lastSyncKey);
-      if (lastSyncStr != null) {
-        _lastSyncTime = DateTime.tryParse(lastSyncStr);
-      }
-      if (kIsWeb) {
-        _setupWebAuthListener();
-      }
+      if (lastSyncStr != null) _lastSyncTime = DateTime.tryParse(lastSyncStr);
+      if (kIsWeb) setupAuthWebListener(_handleRawAuthPayload);
       notifyListeners();
     } catch (e) {
       debugPrint('Error loading saved auth: $e');
     }
   }
 
-  /// Updates the user's avatar (both for connected users and guest mode)
+  Future<void> _loadStoredUser(SharedPreferences prefs) async {
+    final userRaw = prefs.getString(_userKey);
+    if (userRaw == null || userRaw.isEmpty) return;
+    final userJson = await CryptoService.decrypt(userRaw);
+    if (userJson.isEmpty) return;
+    _currentUser = UserProfile.fromJson(jsonDecode(userJson));
+    if (!CryptoService.isEncrypted(userRaw)) {
+      await prefs.setString(_userKey, await CryptoService.encrypt(userJson));
+    }
+  }
+
+  Future<void> _loadStoredToken(SharedPreferences prefs) async {
+    final tokenRaw = prefs.getString(_oauthTokenKey);
+    if (tokenRaw == null || tokenRaw.isEmpty) return;
+    final decryptedToken = await CryptoService.decrypt(tokenRaw);
+    if (decryptedToken.isNotEmpty) _accessToken = decryptedToken;
+  }
+
+  /// Updates the user's avatar (both for connected users and guest mode).
   Future<void> updateAvatar(String newAvatarUrl) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -82,10 +79,7 @@ class AuthService extends ChangeNotifier {
           photoUrl: newAvatarUrl,
           createdAt: _currentUser!.createdAt,
         );
-        await prefs.setString(
-          _userKey,
-          await CryptoService.encrypt(jsonEncode(_currentUser!.toJson())),
-        );
+        await prefs.setString(_userKey, await CryptoService.encrypt(jsonEncode(_currentUser!.toJson())));
       } else {
         _guestAvatar = newAvatarUrl;
         await prefs.setString(_guestAvatarKey, newAvatarUrl);
@@ -96,67 +90,36 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  void _setupWebAuthListener() {
+  void _handleRawAuthPayload(String rawJson) {
     try {
-      web.window.addEventListener(
-        'google-auth-success',
-        ((web.CustomEvent event) {
-          try {
-            final detail = (event.detail as JSString).toDart;
-            final Map<String, dynamic> data = jsonDecode(detail);
-            _processAuthPayload(data);
-          } catch (_) {}
-        }.toJS),
-      );
-
-      // Check for pending login from redirect or storage
-      final pending = web.window.localStorage.getItem('auth_google_pending_login');
-      if (pending != null && pending.isNotEmpty) {
-        web.window.localStorage.removeItem('auth_google_pending_login');
-        final Map<String, dynamic> data = jsonDecode(pending);
-        _processAuthPayload(data);
-      }
-    } catch (e) {
-      debugPrint('Error setting up web auth listener: $e');
-    }
-  }
-
-  void _processAuthPayload(Map<String, dynamic> data) {
-    if (data['type'] == 'GOOGLE_SIGN_IN_SUCCESS') {
+      final Map<String, dynamic> data = jsonDecode(rawJson);
+      if (data['type'] != 'GOOGLE_SIGN_IN_SUCCESS') return;
       final email = data['email'] as String? ?? '';
+      if (email.isEmpty) return;
       final name = data['displayName'] as String? ?? '';
-      final photo = data['photoUrl'] as String?;
-      final token = data['accessToken'] as String?;
-      if (email.isNotEmpty) {
-        signInWithGoogle(
-          email: email,
-          displayName: name.isNotEmpty ? name : email.split('@').first,
-          photoUrl: photo,
-          accessToken: token,
-        ).then((success) {
-          if (success && _currentUser != null && onUserSignedIn != null) {
-            onUserSignedIn!(_currentUser!);
-          }
-        });
-      }
-    }
+      signInWithGoogle(
+        email: email,
+        displayName: name.isNotEmpty ? name : email.split('@').first,
+        photoUrl: data['photoUrl'] as String?,
+        accessToken: data['accessToken'] as String?,
+      ).then((ok) {
+        if (ok && _currentUser != null) onUserSignedIn?.call(_currentUser!);
+      });
+    } catch (_) {}
   }
 
-  /// Launches the 100% official Google Identity Services OAuth popup (accounts.google.com)
+  /// Launches official Google Identity Services OAuth popup.
   bool openGoogleSignInPopup({String lang = 'fr'}) {
-    if (kIsWeb) {
-      try {
-        web.window.dispatchEvent(web.CustomEvent('launch-official-google-auth'));
-        return true;
-      } catch (e) {
-        debugPrint('GIS trigger error: $e');
-      }
+    if (!kIsWeb) return false;
+    try {
+      return launchGooglePopupImpl();
+    } catch (e) {
+      debugPrint('GIS trigger error: $e');
+      return false;
     }
-    return false;
   }
 
-  /// 1-Click Google Sign-In
-  /// Generates a validated Google User Profile linked to the user's account
+  /// Signs in with a Google user profile and persists encrypted session state.
   Future<bool> signInWithGoogle({
     required String email,
     required String displayName,
@@ -165,40 +128,20 @@ class AuthService extends ChangeNotifier {
   }) async {
     _isLoading = true;
     notifyListeners();
-
     try {
-      final id = 'google_${email.toLowerCase().hashCode.abs()}';
-      final cleanPhoto = photoUrl != null && photoUrl.isNotEmpty
+      final cleanPhoto = (photoUrl != null && photoUrl.isNotEmpty)
           ? photoUrl
           : 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(displayName)}&background=0a6482&color=fff&size=128&bold=true';
-
-      final user = UserProfile(
-        id: id,
+      _currentUser = UserProfile(
+        id: 'google_${email.toLowerCase().hashCode.abs()}',
         email: email.trim().toLowerCase(),
         displayName: displayName.trim(),
         photoUrl: cleanPhoto,
         createdAt: DateTime.now(),
       );
-
-      _currentUser = user;
-      if (accessToken != null && accessToken.isNotEmpty) {
-        _accessToken = accessToken;
-      }
+      if (accessToken != null && accessToken.isNotEmpty) _accessToken = accessToken;
       _lastSyncTime = DateTime.now();
-
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _userKey,
-        await CryptoService.encrypt(jsonEncode(user.toJson())),
-      );
-      if (_accessToken != null && _accessToken!.isNotEmpty) {
-        await prefs.setString(
-          _oauthTokenKey,
-          await CryptoService.encrypt(_accessToken!),
-        );
-      }
-      await prefs.setString(_lastSyncKey, _lastSyncTime!.toIso8601String());
-
+      await _persistAuthState();
       _isLoading = false;
       notifyListeners();
       return true;
@@ -210,7 +153,20 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  /// Sign Out
+  Future<void> _persistAuthState() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (_currentUser != null) {
+      await prefs.setString(_userKey, await CryptoService.encrypt(jsonEncode(_currentUser!.toJson())));
+    }
+    if (_accessToken != null && _accessToken!.isNotEmpty) {
+      await prefs.setString(_oauthTokenKey, await CryptoService.encrypt(_accessToken!));
+    }
+    if (_lastSyncTime != null) {
+      await prefs.setString(_lastSyncKey, _lastSyncTime!.toIso8601String());
+    }
+  }
+
+  /// Signs out and clears stored user profile and token.
   Future<void> signOut() async {
     _currentUser = null;
     _accessToken = null;
@@ -222,16 +178,14 @@ class AuthService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Backup preferences and streaks to Cloudflare Worker KV
+  /// Backs up preferences and streaks to encrypted Cloudflare Worker KV.
   Future<bool> syncToCloud({
     required Map<String, dynamic> settingsData,
     required Map<String, dynamic> streakData,
   }) async {
     if (!isLoggedIn || _currentUser == null) return false;
-
     _isSyncing = true;
     notifyListeners();
-
     try {
       final payload = {
         'email': _currentUser!.email,
@@ -239,33 +193,21 @@ class AuthService extends ChangeNotifier {
         'settings': settingsData,
         'streakData': streakData,
       };
-
       if (kIsWeb) {
-        final headers = web.Headers();
-        headers.set('Content-Type', 'application/json');
-        if (_accessToken != null && _accessToken!.isNotEmpty) {
-          headers.set('Authorization', 'Bearer $_accessToken');
-        }
-
-        final reqInit = web.RequestInit(
-          method: 'POST',
-          headers: headers,
-          body: jsonEncode(payload).toJS,
+        final ok = await postSyncPayload(
+          url: _syncApiUrl,
+          bodyJson: jsonEncode(payload),
+          accessToken: _accessToken,
         );
-
-        final resp = await web.window.fetch(_syncApiUrl.toJS, reqInit).toDart;
-        if (!resp.ok) {
-          debugPrint('Cloud sync rejected with HTTP ${resp.status}');
+        if (!ok) {
           _isSyncing = false;
           notifyListeners();
           return false;
         }
       }
-
       _lastSyncTime = DateTime.now();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_lastSyncKey, _lastSyncTime!.toIso8601String());
-
       _isSyncing = false;
       notifyListeners();
       return true;
@@ -277,31 +219,16 @@ class AuthService extends ChangeNotifier {
     }
   }
 
-  /// Restore user preferences and streak from cloud KV if available
+  /// Restores encrypted user preferences and streak from cloud KV.
   Future<Map<String, dynamic>?> fetchFromCloud() async {
-    if (!isLoggedIn || _currentUser == null) return null;
-
+    if (!isLoggedIn || _currentUser == null || !kIsWeb) return null;
     try {
-      if (kIsWeb) {
-        final url = '$_syncApiUrl?email=${Uri.encodeComponent(_currentUser!.email)}';
-        final headers = web.Headers();
-        if (_accessToken != null && _accessToken!.isNotEmpty) {
-          headers.set('Authorization', 'Bearer $_accessToken');
-        }
-        final reqInit = web.RequestInit(
-          method: 'GET',
-          headers: headers,
-        );
-        final resp = await web.window.fetch(url.toJS, reqInit).toDart;
-        if (!resp.ok) {
-          debugPrint('Cloud fetch rejected with HTTP ${resp.status}');
-          return null;
-        }
-        final jsonText = (await resp.text().toDart).toDart;
-        final Map<String, dynamic> res = jsonDecode(jsonText);
-        if (res['exists'] == true && res['data'] != null) {
-          return Map<String, dynamic>.from(res['data']);
-        }
+      final url = '$_syncApiUrl?email=${Uri.encodeComponent(_currentUser!.email)}';
+      final jsonText = await fetchSyncPayload(url: url, accessToken: _accessToken);
+      if (jsonText == null) return null;
+      final Map<String, dynamic> res = jsonDecode(jsonText);
+      if (res['exists'] == true && res['data'] != null) {
+        return Map<String, dynamic>.from(res['data']);
       }
     } catch (e) {
       debugPrint('Fetch from cloud error: $e');
