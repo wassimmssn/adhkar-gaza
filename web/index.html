@@ -59,7 +59,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Adhkar Gaza">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="icons/Icon-180.png">
   <link rel="apple-touch-icon" sizes="152x152" href="icons/Icon-152.png">
   <link rel="apple-touch-icon" sizes="167x167" href="icons/Icon-167.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/Icon-180.png">
@@ -67,6 +67,7 @@
 
   <title>Adhkar Gaza | أذكار غزة — أذكار الصباح والمساء</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" as="image" href="icons/Icon-512.png" imagesrcset="icons/Icon-192.png 192w, icons/Icon-512.png 512w" imagesizes="(max-width: 480px) 148px, 176px">
   <link rel="stylesheet" href="styles/splash.css">
   <link rel="preload" href="flutter.js" as="script">
 
@@ -84,7 +85,7 @@
 <body>
   <div id="app-splash">
     <div class="splash-logo-container">
-      <img class="splash-logo" src="favicon.png" alt="Adhkar Gaza - أذكار غزة">
+      <img class="splash-logo" src="icons/Icon-512.png" srcset="icons/Icon-192.png 192w, icons/Icon-512.png 512w" sizes="(max-width: 480px) 148px, 176px" alt="Adhkar Gaza - أذكار غزة" decoding="sync" fetchpriority="high">
     </div>
     <div class="splash-title-ar">أذكار غزة</div>
     <div class="splash-title-fr">Adhkar Gaza</div>

@@ -25,7 +25,7 @@ bool _shouldSkipResource(String relativePath) {
 }
 
 List<String> _collectBuildResources(Directory buildDir) {
-  final filesToCache = <String>['/', '/index.html', '/manifest.json', '/favicon.png'];
+  final filesToCache = <String>['/', '/index.html', '/manifest.json', '/favicon.png', '/icons/Icon-512.png', '/icons/Icon-192.png'];
   for (final entity in buildDir.listSync(recursive: true)) {
     if (entity is! File) continue;
     final relativePath = entity.path.replaceFirst(buildDir.path, '').replaceAll(r'\', '/');

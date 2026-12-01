@@ -5,6 +5,7 @@
   --text-sub: #94a3b8;
   --accent: #14b8a6;
   --spinner-bg: rgba(20, 184, 166, 0.18);
+  --splash-logo-size: clamp(118px, 34vmin, 176px);
 }
 
 @media (prefers-color-scheme: light) {
@@ -28,6 +29,8 @@ body {
 #app-splash {
   position: fixed;
   inset: 0;
+  padding: 24px 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -47,20 +50,21 @@ body {
 
 .splash-logo-container {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: calc(var(--splash-logo-size) + 16px);
+  height: calc(var(--splash-logo-size) + 16px);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
+  margin-bottom: clamp(14px, 2.6vh, 24px);
 }
 
 .splash-logo {
-  width: 80px;
-  height: 80px;
-  border-radius: 22px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  width: var(--splash-logo-size);
+  height: var(--splash-logo-size);
+  object-fit: contain;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.32)) drop-shadow(0 0 22px rgba(20, 184, 166, 0.2));
   animation: pulse-logo 2.6s infinite ease-in-out;
+  will-change: transform;
 }
 
 @keyframes pulse-logo {
@@ -69,7 +73,7 @@ body {
 }
 
 .splash-title-ar {
-  font-size: 28px;
+  font-size: clamp(24px, 6.5vmin, 34px);
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 4px;
@@ -77,19 +81,19 @@ body {
 }
 
 .splash-title-fr {
-  font-size: 13px;
+  font-size: clamp(12px, 3vmin, 15px);
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 2px;
   text-transform: uppercase;
-  margin-bottom: 26px;
+  margin-bottom: clamp(18px, 3.2vh, 28px);
 }
 
 .splash-spinner-container {
   position: relative;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 16px;
+  width: clamp(30px, 7.5vmin, 38px);
+  height: clamp(30px, 7.5vmin, 38px);
+  margin-bottom: clamp(12px, 2vh, 18px);
 }
 
 .splash-spinner {
@@ -107,8 +111,21 @@ body {
 }
 
 .splash-status {
-  font-size: 13px;
+  font-size: clamp(12px, 3vmin, 14px);
   color: var(--text-sub);
   letter-spacing: 0.3px;
   font-weight: 500;
+  text-align: center;
+}
+
+@media (max-height: 620px) {
+  :root {
+    --splash-logo-size: clamp(84px, 22vh, 118px);
+  }
+  .splash-logo-container {
+    margin-bottom: 10px;
+  }
+  .splash-title-fr {
+    margin-bottom: 14px;
+  }
 }

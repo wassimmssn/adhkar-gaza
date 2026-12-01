@@ -152,7 +152,7 @@ self.addEventListener('push', (event) => {
     body: data.body,
     data: { category: data.category || '' },
     icon: '/icons/Icon-192.png',
-    badge: '/icons/Icon-192.png',
+    badge: '/icons/Icon-monochrome-96.png',
     tag: 'adhkar_' + (data.category || 'general') + '_' + Date.now(),
     requireInteraction: true,
     vibrate: [200, 100, 200],
@@ -166,7 +166,7 @@ self.addEventListener('message', (event) => {
     body: data.body,
     data: { category: data.category },
     icon: '/icons/Icon-192.png',
-    badge: '/icons/Icon-192.png',
+    badge: '/icons/Icon-monochrome-96.png',
     tag: 'adhkar_immediate_' + Date.now(),
     requireInteraction: true,
   }).catch(() => {});
